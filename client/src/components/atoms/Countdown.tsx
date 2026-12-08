@@ -4,6 +4,7 @@ type CountdownProps = {
   // Epoch milliseconds when the timer ends.
   deadline: number;
   label: string;
+  className?: string;
 };
 
 function formatRemaining(ms: number): string {
@@ -14,7 +15,11 @@ function formatRemaining(ms: number): string {
 }
 
 // Shows time left until the deadline. The role is "timer", so screen readers do not announce each tick.
-export function Countdown({ deadline, label }: CountdownProps) {
+export function Countdown({
+  deadline,
+  label,
+  className = 'text-sm font-semibold text-navy',
+}: CountdownProps) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -27,7 +32,7 @@ export function Countdown({ deadline, label }: CountdownProps) {
   }, []);
 
   return (
-    <p role="timer" className="text-sm font-semibold text-navy">
+    <p role="timer" className={className}>
       {label} {formatRemaining(deadline - now)}
     </p>
   );

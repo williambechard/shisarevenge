@@ -101,8 +101,7 @@ The game never eliminates a player. Players who catch a cold keep playing.
 
 The game lasts **five rounds**.
 
-- **Shisa's Army wins immediately** if every player is on Shisa's Army.
-- **Survivors win immediately** if no player is on Shisa's Army.
+- **No early end.** A match never ends because one team has no members left. It runs to the last round.
 - **Survivors win** if at least one Survivor remains when round five ends.
 - Otherwise, **Shisa's Army wins** when round five ends.
 
@@ -297,7 +296,7 @@ Text chat is not part of this build.
 A segmented bar sits at the top of the round screen and the result screen.
 
 - **Segments:** One segment per player, so 8 players give 8 segments. Survivor segments and Shisa's Army segments differ in shape and text label, not only in color.
-- **Win marker:** A marker shows that Shisa's Army wins outright at 100% infected. Survivors win by default if any Survivor remains after round five, so the bar must not imply a 50/50 contest.
+- **Win marker:** A marker at 100% infected shows that Shisa's Army wins if no Survivor remains when round five ends. The match does not end early at 100%. Survivors win by default if any Survivor remains after round five, so the bar must not imply a 50/50 contest.
 - **Round ticks:** Five ticks, one per round, with the current round marked.
 - **Caption:** A short line under the bar, for example "3 Survivors left. Shisa's Army needs all 8."
 - **Timing:** The bar updates only when the round summary is shown, after every duel in the round has resolved. Team changes during a round stay hidden until then.

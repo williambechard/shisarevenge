@@ -1,0 +1,10 @@
+{
+  "name": "Shisa Revenge",
+  "short_name": "Shisa Revenge",
+  "description": "A winter party card game set in Okinawa.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f1e3",
+  "theme_color": "#f7f1e3"
+}

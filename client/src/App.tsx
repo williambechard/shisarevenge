@@ -71,7 +71,6 @@ export function App() {
     submitCard,
     pickCard,
     dismissGained,
-    continueToVillage,
     villageStep,
     villageAccuse,
     villageInsert,
@@ -99,6 +98,9 @@ export function App() {
 
   return (
     <PhoneFrame background={view === 'village' ? VILLAGE_BACKGROUND_ART : undefined}>
+      <div className="rotate-notice" role="status">
+        Turn your phone upright to play. The game runs in portrait.
+      </div>
       <div className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50">
         <MuteToggle />
       </div>
@@ -193,12 +195,7 @@ export function App() {
             exit={{ opacity: 0 }}
             transition={FADE}
           >
-            <EndgameSummary
-              summary={state.endgame}
-              players={state.room.players}
-              onBackToStart={leaveRoom}
-              onContinue={state.room.phase === 'village' ? continueToVillage : undefined}
-            />
+            <EndgameSummary summary={state.endgame} players={state.room.players} />
           </motion.div>
         ) : null}
       </AnimatePresence>

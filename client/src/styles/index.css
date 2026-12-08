@@ -13,3 +13,25 @@
   --color-navy: #1b2a3a;
   --color-gold: #c9a227;
 }
+
+/* Phones held sideways. The game is built for portrait, so ask the player to turn the phone upright. */
+.rotate-notice {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .rotate-notice {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: var(--color-sand);
+    color: var(--color-navy);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: center;
+  }
+}

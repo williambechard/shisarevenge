@@ -14,11 +14,9 @@ The village matters because its results carry into the next match (section 6).
 
 ## 2. Flow
 
-1. A match ends. The overview shows the winner and the history of team changes, as now.
-2. The overview's **Back to start** button becomes **Continue to the village**. The room stays together.
-3. The village opens for `VILLAGE_SECONDS` (proposed: 90 seconds for testing, 120 for the party). Players walk and act until the timer ends.
-4. The village ends. The final roles of the match just ended are revealed to everyone on the walkway.
-5. The next match starts in the same room with the same players. Roles are assigned again, as in `04-game-rules.md` section 3.
+1. A match ends. The overview shows the winner and the history of team changes.
+2. The room closes after the overview (`endgameMs`, 30 seconds). There is no village between matches.
+3. Every player is sent to a new room automatically. Roles are assigned again in that room, as in `04-game-rules.md` section 3.
 
 Players who are out of cards at the end of a match are still in the village. They can walk, accuse, and read, but they have no cards to spend.
 

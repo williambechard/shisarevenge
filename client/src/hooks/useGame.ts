@@ -189,6 +189,14 @@ export function useGame(): { state: GameState } & GameActions {
       dispatch({ type: 'game-ended', summary });
     };
 
+    // The room closes after the endgame overview. Leave it and join a new room.
+    const onRoomClosed = (): void => {
+      socket.emit('room:leave', {});
+      clearSession(storage);
+      dispatch({ type: 'left' });
+      enterRoom(socket, storage, dispatch);
+    };
+
     const subscriptions: Array<() => void> = [];
     socket.on('connect', onConnect);
     subscriptions.push(() => {
@@ -237,6 +245,10 @@ export function useGame(): { state: GameState } & GameActions {
     socket.on('game:ended', onGameEnded);
     subscriptions.push(() => {
       socket.off('game:ended', onGameEnded);
+    });
+    socket.on('room:closed', onRoomClosed);
+    subscriptions.push(() => {
+      socket.off('room:closed', onRoomClosed);
     });
 
     const wakingTimer = setTimeout(() => {

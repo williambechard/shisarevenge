@@ -9,6 +9,7 @@ import {
   type PrivateNotice,
   type PublicRoomState,
 } from '@shisa-revenge/shared';
+import { Countdown } from '../components/atoms/Countdown.js';
 import { RingTimer } from '../components/atoms/RingTimer.js';
 import { Announcement } from '../components/molecules/Announcement.js';
 import { StatusMessage } from '../components/molecules/StatusMessage.js';
@@ -163,8 +164,17 @@ export function RoundScreen({
               <TeamBar survivors={room.teamCounts.survivors} infected={room.teamCounts.infected} />
             ) : null}
           </div>
-          {view?.deadline && !reveal && !isWarmUp && !out && canChooseCard(phase) && !locked ? (
-            <RingTimer deadline={view.deadline} label="Time to choose" />
+          {view?.deadline && !reveal && !isWarmUp && !out && canChooseCard(phase) ? (
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <RingTimer
+                deadline={view.deadline}
+                label={locked ? 'Round ends in' : 'Time to choose'}
+              />
+              <Countdown
+                deadline={view.deadline}
+                label={locked ? 'Round ends in' : 'Time to choose'}
+              />
+            </div>
           ) : null}
         </div>
       </header>

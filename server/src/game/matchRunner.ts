@@ -58,6 +58,8 @@ export type MatchTiming = {
   lobbyWaitMs: number;
   pickMs: number;
   villageMs: number;
+  // How long the endgame overview stays up before the room closes and players are sent to a new room.
+  endgameMs: number;
   // Whether the first match waits for players to read the story. Tests that are not about the story turn it off.
   storyGate?: boolean;
   // The longest the story can hold the village. A player who never finishes it cannot hold the room.
@@ -71,6 +73,7 @@ export const DEFAULT_TIMING: MatchTiming = {
   lobbyWaitMs: LOBBY_START_WAIT_SECONDS * 1000,
   pickMs: PICK_SECONDS * 1000,
   villageMs: 60_000,
+  endgameMs: 30_000,
   storyMaxMs: 60_000,
 };
 
@@ -390,6 +393,8 @@ export class MatchRunner {
     for (const pair of this.current(code).pairs) {
       if (!isPairResolved(this.current(code), pair)) this.revealDuel(code, pair);
     }
+    // With fewer than two active players there are no duels, so no reveal would finish the round.
+    if (this.current(code).pairs.length === 0) this.finishRound(code);
   }
 
   // Resolves one duel and sends its result to its two players only.
@@ -832,7 +837,11 @@ export class MatchRunner {
     };
     this.registry.setMatchResult(code, room?.originPlayerId ?? null, endgame);
     this.io.to(code).emit('game:ended', endgame);
-    this.openVillage(code, 'match');
+    this.setPhase(code, 'ended');
+    // The room closes after the overview. Every player is sent out to a new room (design/04 section 10).
+    this.schedule(code, this.timing.endgameMs, () => {
+      this.io.to(code).emit('room:closed', { roomCode: code });
+    });
   }
   private syncPrivate(code: string): void {
     const room = this.registry.find(code);

@@ -1,12 +1,8 @@
 import { MAX_PLAYERS, type EndgameSummary, type PublicPlayer } from '@shisa-revenge/shared';
-import { Button } from '../atoms/Button.js';
 
 type EndgameSummaryProps = {
   summary: EndgameSummary;
   players: PublicPlayer[];
-  onBackToStart: () => void;
-  // Shown when the village is open between matches. Continues to the walkway.
-  onContinue?: (() => void) | undefined;
 };
 
 const WINNER_TEXT = {
@@ -19,12 +15,8 @@ function nameFor(players: PublicPlayer[], playerId: string): string {
 }
 
 // The overview after a match: who won, the final counts, the origin, and each player's history.
-export function EndgameSummary({
-  summary,
-  players,
-  onBackToStart,
-  onContinue,
-}: EndgameSummaryProps) {
+// The room closes after this screen, and players are sent to a new room.
+export function EndgameSummary({ summary, players }: EndgameSummaryProps) {
   return (
     <section aria-labelledby="endgame-heading" className="flex flex-col gap-5 pt-6">
       <h1 id="endgame-heading" className="text-center text-3xl font-bold text-shisa">
@@ -61,16 +53,7 @@ export function EndgameSummary({
         </ul>
       </section>
 
-      {onContinue ? (
-        <>
-          <Button onClick={onContinue}>Continue to the village</Button>
-          <Button variant="secondary" onClick={onBackToStart}>
-            Leave the room
-          </Button>
-        </>
-      ) : (
-        <Button onClick={onBackToStart}>Back to start</Button>
-      )}
+      <p className="text-center text-sm text-navy/80">Moving you to a new room soon.</p>
     </section>
   );
 }

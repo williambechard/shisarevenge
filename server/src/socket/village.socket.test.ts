@@ -1,14 +1,8 @@
-// A full loop over sockets: a match ends, the village opens, a player walks, and the next match starts
-// with the players still in the game (design/10-village.md section 2).
+// A full match over sockets: the match ends, the overview shows, and the room closes so every player is sent out.
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { io as connect, type Socket } from 'socket.io-client';
-import {
-  MAX_PLAYERS,
-  MIN_PLAYERS,
-  type AckResponse,
-  type PublicVillage,
-} from '@shisa-revenge/shared';
+import { MAX_PLAYERS, type AckResponse } from '@shisa-revenge/shared';
 import { createGameServer, type GameServer } from '../server.js';
 
 let game: GameServer;
@@ -28,6 +22,7 @@ beforeEach(async () => {
           villageMs: 300,
           storyGate: false,
           lobbyWaitMs: 50,
+          endgameMs: 50,
         },
       },
     },
@@ -69,70 +64,31 @@ function enter(socket: Socket): Promise<AckResponse<{ roomCode: string; playerId
   return emitAck<{ roomCode: string; playerId: string }>(socket, 'room:enter', {});
 }
 
-// The first walkable tile next to a position, read from the public board.
-function neighbourOf(village: PublicVillage, from: { x: number; y: number }) {
-  const steps = [
-    { x: from.x + 1, y: from.y },
-    { x: from.x - 1, y: from.y },
-    { x: from.x, y: from.y + 1 },
-    { x: from.x, y: from.y - 1 },
-  ];
-  return steps.find(
-    (step) =>
-      village.board[step.y]?.[step.x] !== undefined && village.board[step.y]?.[step.x] !== 'X',
-  );
-}
-
-describe('the village between matches', () => {
-  it('opens after a match, takes a step, and then the next match starts with the players still in', async () => {
+describe('the room after a match', () => {
+  it('closes after the overview and sends every player out', async () => {
     const first = await openSocket();
     const firstSeat = await enter(first);
     if (!firstSeat.ok) throw new Error('enter failed');
     const roomCode = firstSeat.roomCode;
-    const playerIds: string[] = [firstSeat.playerId];
 
     const ended = new Promise<void>((resolve) => {
       first.once('game:ended', () => {
         resolve();
       });
     });
-    for (let index = 1; index < MAX_PLAYERS; index += 1) {
-      const socket = await openSocket();
-      const seat = await enter(socket);
-      if (seat.ok) playerIds.push(seat.playerId);
-    }
-    await ended;
-
-    // The village is open: a player can take a step on the walkway.
-    expect(game.registry.find(roomCode)?.phase).toBe('village');
-    const village = game.registry.find(roomCode)?.village;
-    expect(village).not.toBeNull();
-    if (!village) throw new Error('no village');
-    const start = village.positions[firstSeat.playerId];
-    if (!start) throw new Error('player not on the walkway');
-    const step = neighbourOf(village, start);
-    if (!step) throw new Error('no neighbouring tile');
-    const moved = await emitAck(first, 'village:move', step);
-    expect(moved.ok).toBe(true);
-
-    // When the village closes, the next match starts with everyone who is still in.
-    const nextMatch = new Promise<boolean>((resolve) => {
-      const timer = setTimeout(() => {
-        resolve(false);
-      }, 3000);
-      first.once('game:started', () => {
-        clearTimeout(timer);
-        resolve(true);
+    const closed = new Promise<void>((resolve) => {
+      first.once('room:closed', () => {
+        resolve();
       });
     });
-    const started = await nextMatch;
-    const active =
-      game.registry.find(roomCode)?.players.filter((player) => !player.eliminated).length ?? 0;
-    if (started) {
-      expect(active).toBeGreaterThanOrEqual(MIN_PLAYERS);
-    } else {
-      expect(active).toBeLessThan(MIN_PLAYERS);
-      expect(game.registry.find(roomCode)?.phase).toBe('ended');
+    for (let index = 1; index < MAX_PLAYERS; index += 1) {
+      const socket = await openSocket();
+      await enter(socket);
     }
+    await ended;
+    await closed;
+
+    // The room never opens a village after a match. It is ended, and players leave it.
+    expect(game.registry.find(roomCode)?.phase).toBe('ended');
   }, 20_000);
 });

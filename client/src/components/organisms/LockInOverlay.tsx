@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { Countdown } from '../atoms/Countdown.js';
 import { Avatar } from '../molecules/Avatar.js';
 
 type Fighter = { name: string; icon: number };
@@ -6,11 +7,13 @@ type Fighter = { name: string; icon: number };
 type LockInOverlayProps = {
   self: Fighter;
   partner: Fighter;
+  // When the village ends and the next round starts. Shown as a countdown.
+  deadline: number | null;
 };
 
 // Shown to both players of a challenge until the next round starts. Nothing else can be done meanwhile.
 // The title bounces in and stretches, the icons slide in from either side, and the VS stretches.
-export function LockInOverlay({ self, partner }: LockInOverlayProps) {
+export function LockInOverlay({ self, partner, deadline }: LockInOverlayProps) {
   return (
     <motion.div
       role="alertdialog"
@@ -86,6 +89,14 @@ export function LockInOverlay({ self, partner }: LockInOverlayProps) {
         You are locked in for the next round. No wandering, no accusing, no interrupting. The match
         starts after the village.
       </motion.p>
+
+      {deadline !== null ? (
+        <Countdown
+          deadline={deadline}
+          label="Time until the next round"
+          className="text-2xl font-black text-bingata-yellow [text-shadow:0_3px_0_rgb(0_0_0/0.45)]"
+        />
+      ) : null}
 
       <motion.div
         initial={{ scale: 0 }}

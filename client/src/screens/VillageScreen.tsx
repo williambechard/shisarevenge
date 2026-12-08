@@ -265,6 +265,7 @@ export function VillageScreen({
         <LockInOverlay
           self={{ name: lockedPair.me.name, icon: lockedPair.me.icon }}
           partner={{ name: lockedPair.partner.name, icon: lockedPair.partner.icon }}
+          deadline={village.endsAt}
         />
       ) : null}
 

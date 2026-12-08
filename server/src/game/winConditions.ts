@@ -5,12 +5,12 @@ import type { TeamMember } from './teamChanges.js';
 
 export type WinResult = {
   winner: Team;
-  reason: 'all-infected' | 'no-infected' | 'round-limit' | 'shared-elimination';
+  reason: 'round-limit' | 'shared-elimination';
 };
 
 // The caller passes only active players (design section 4.7).
-// If every player is out in the same round, the Survivors win (design section 9).
-// Otherwise, with no active survivor, the Army wins.
+// The match never ends early on team counts. It runs to the round limit.
+// If no active player is left to play, the Survivors win (design section 9).
 export function checkWin(
   players: readonly TeamMember[],
   round: number,
@@ -19,14 +19,11 @@ export function checkWin(
   if (players.length === 0) {
     return { winner: 'survivor', reason: 'shared-elimination' };
   }
-  if (!players.some((player) => player.team === 'survivor')) {
-    return { winner: 'infected', reason: 'all-infected' };
+  if (round < roundCount) {
+    return null;
   }
-  if (!players.some((player) => player.team === 'infected')) {
-    return { winner: 'survivor', reason: 'no-infected' };
-  }
-  if (round >= roundCount) {
+  if (players.some((player) => player.team === 'survivor')) {
     return { winner: 'survivor', reason: 'round-limit' };
   }
-  return null;
+  return { winner: 'infected', reason: 'round-limit' };
 }
